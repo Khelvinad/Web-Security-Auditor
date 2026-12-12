@@ -34,3 +34,23 @@ class DNSResolutionError(SecurityError):
 class SecurityTimeout(SecurityError):
     code = "security_timeout"
     message = "The security operation exceeded its time budget."
+
+
+class BudgetExceeded(SecurityError):
+    code = "budget_exceeded"
+    message = "The scan request budget has been exhausted."
+
+
+class ResponseLimitExceeded(SecurityError):
+    code = "response_limit_exceeded"
+    message = "The response exceeded a configured size limit."
+
+
+class TransportError(SecurityError):
+    code = "transport_failed"
+    message = "The HTTP transfer could not be completed safely."
+
+
+class CertificateVerificationError(TransportError):
+    code = "certificate_verification_failed"
+    message = "The destination certificate could not be verified."

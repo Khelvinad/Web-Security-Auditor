@@ -32,3 +32,32 @@ contract, not an unforgeable authorization token. Transport integration and
 redirect downgrade checks remain pending, and external scanning stays disabled.
 
 Reference: [dnspython resolver API](https://dnspython.readthedocs.io/en/stable/resolver-class.html).
+
+
+## Stage 3: Request budget and single-hop transport
+
+ScanBudget enforces a monotonic 30-second deadline and counts HTTP attempts,
+separate TLS attempts and redirect hops. Each transfer is limited to five
+seconds and each connect phase to three seconds or the remaining budget,
+whichever is shorter. This is per-scan accounting, not API rate limiting.
+
+SecureHTTPTransport uses a fresh curl handle, a single numeric RESOLVE mapping,
+an open-socket guard and a secondary connected-peer check. The original hostname
+remains in the URL for HTTP Host and TLS verification. Proxies, netrc, automatic
+redirects and connection reuse are disabled. HTTP/1.1 is deliberately selected
+for predictable header framing in this initial implementation.
+
+Header bytes (including interim headers and trailers) are limited to 64 KiB;
+body bytes to 512 KiB. Raw bodies are discarded. Ordered final header pairs
+preserve duplicates and are transient internal evidence only; no raw headers
+should be persisted or exposed to clients. Exceeding a cap aborts the transfer.
+The current code does not implement partial observations after aborted transfers.
+
+Only mocked unit tests accompany this stage. A controlled lab integration gate
+must verify actual socket callback behavior, pinned connections, TLS trust,
+proxy isolation and response limits against real libcurl. Redirect and TLS
+collector implementations remain pending. No scanning API is enabled.
+
+References:
+- [libcurl RESOLVE](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html)
+- [PycURL callbacks](https://pycurl.github.io/docs/latest/callbacks.html)
