@@ -1,0 +1,16 @@
+# Security boundary implementation notes
+
+## Stage 1: URL and address policy
+
+The operator supplies exact authorized hostnames using TargetScope. Initial requests are root-only, and redirect paths must be explicitly allowed. ASCII hostnames, matching default ports, HTTP(S), and simple literal paths are the only supported inputs. Unicode, encoded paths, query strings, credentials, fragments, and IP literals are deliberately unsupported in this MVP.
+
+ScopedURL represents syntax and scope validation only. It is not an approved network destination. No network I/O occurs in these modules. The DNS resolver must validate all returned addresses, and the transport must pin the connection to an approved numeric address while preserving HTTP hostname and TLS identity. A DNS check alone does not prevent DNS rebinding.
+
+The IP policy conservatively denies special-purpose addresses, even some globally reachable special assignments, and rejects mapped IPv4 and IPv6 transition forms. All DNS answers are evaluated; empty, mixed, invalid or oversized results fail closed. This policy may reject legitimate special-use destinations and is not a guarantee of actual routing or network isolation.
+
+The next stage must implement bounded DNS, a validated destination type, pinned transport, redirect downgrade checks, resource budgets and isolated integration tests. External scanning remains disabled until the complete boundary is validated. Lab mode is a separate future path; do not weaken external policy for lab tests.
+
+References:
+- [OWASP SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [IANA IPv4 special-purpose registry](https://www.iana.org/assignments/iana-ipv4-special-registry)
+- [IANA IPv6 special-purpose registry](https://www.iana.org/assignments/iana-ipv6-special-registry)
