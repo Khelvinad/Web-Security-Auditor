@@ -5,8 +5,8 @@ network destination and must never be passed directly to an HTTP client.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from app.security.exceptions import InvalidTarget, ScopeDenied
 

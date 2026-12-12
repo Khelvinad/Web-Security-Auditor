@@ -5,8 +5,8 @@ assignments are globally reachable. Review against IANA registries regularly.
 This is not a routing or firewall guarantee; pinned connections are required.
 """
 
+from collections.abc import Iterable
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
-from typing import Iterable
 
 from app.security.exceptions import AddressDenied
 

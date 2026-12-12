@@ -14,3 +14,21 @@ References:
 - [OWASP SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
 - [IANA IPv4 special-purpose registry](https://www.iana.org/assignments/iana-ipv4-special-registry)
 - [IANA IPv6 special-purpose registry](https://www.iana.org/assignments/iana-ipv6-special-registry)
+
+
+## Stage 2: Bounded DNS resolution
+
+DNSResolver accepts an operator-authorized URL and resolves A and AAAA using a
+shared three-second maximum lifetime, capped by the optional monotonic scan
+deadline. It disables search-domain expansion and distinguishes an absent record
+family (NODATA) from resolution failure. It validates every returned address and
+denies incomplete, mixed unsafe, oversized or empty results. No real network
+queries are needed in unit tests.
+
+ValidatedTarget carries the canonical URL and immutable approved addresses. The
+transport must dial selected_ip while preserving the original hostname for HTTP
+and TLS, with no independent destination lookup. The class is an internal data
+contract, not an unforgeable authorization token. Transport integration and
+redirect downgrade checks remain pending, and external scanning stays disabled.
+
+Reference: [dnspython resolver API](https://dnspython.readthedocs.io/en/stable/resolver-class.html).

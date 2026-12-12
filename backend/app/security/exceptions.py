@@ -24,3 +24,13 @@ class ScopeDenied(SecurityError):
 class AddressDenied(SecurityError):
     code = "address_denied"
     message = "Destination address is not permitted."
+
+
+class DNSResolutionError(SecurityError):
+    code = "dns_resolution_failed"
+    message = "Destination DNS resolution could not be completed."
+
+
+class SecurityTimeout(SecurityError):
+    code = "security_timeout"
+    message = "The security operation exceeded its time budget."

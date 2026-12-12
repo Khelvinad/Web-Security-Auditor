@@ -95,3 +95,15 @@ def test_redirect_path_requires_exact_authorization(path):
 def test_ambiguous_redirect_paths_are_rejected(path):
     with pytest.raises(InvalidTarget):
         validate_url(f"https://example.com{path}", SCOPES, redirect=True)
+
+
+@pytest.mark.parametrize("host", ["éxample.com", "a" * 254])
+def test_invalid_operator_hostname(host):
+    with pytest.raises(InvalidTarget):
+        TargetScope(host)
+
+
+@pytest.mark.parametrize("schemes", [frozenset(), frozenset({"ftp"})])
+def test_invalid_operator_schemes(schemes):
+    with pytest.raises(InvalidTarget):
+        TargetScope("example.com", schemes=schemes)
